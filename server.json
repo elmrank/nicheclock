@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.elmrank/nicheclock",
+  "title": "nicheclock",
+  "description": "Rising topics and dated events with a publish-by date, from Wikipedia, news and community signals.",
+  "repository": {
+    "url": "https://github.com/elmrank/nicheclock",
+    "source": "github"
+  },
+  "websiteUrl": "https://nicheclock.elmrank.com/",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://nicheclock.elmrank.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <key>. Get a free key at https://nicheclock.elmrank.com/keys (GitHub sign-in).",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
