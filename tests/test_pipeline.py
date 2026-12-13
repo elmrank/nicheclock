@@ -95,9 +95,17 @@ ROUTES = [
 ]
 
 
+def _routes_with_future_calendar():
+    """ROUTES with a calendar dated after today: the run keeps events from `day` on, and the dates in fixtures/cal.ics have passed."""
+    ics = ("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nSUMMARY:Spring Bird Festival\r\n"
+           f"DTSTART;VALUE=DATE:{NOW.date() + timedelta(days=30):%Y%m%d}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n")
+    return [r for r in ROUTES if r[0] != "cal.test"] + [("cal.test", (200, ics))]
+
+
 def test_run_project_end_to_end(tmp_path):
     cfg = _cfg(tmp_path)
-    client, _ = make_client(ROUTES)
+    routes = _routes_with_future_calendar()
+    client, _ = make_client(routes)
     with Store.open(cfg) as st:
         r = run_project(cfg, cfg.projects[0], client=client, store=st, day=NOW.date(), notify=False)
         assert not r.errors, r.errors
@@ -111,7 +119,7 @@ def test_run_project_end_to_end(tmp_path):
         assert st.topics("gb", "birdwatching") and st.last_run("gb")["status"] == "ok"
         # second run the same day does not duplicate signals
         n1 = len(st.recent_signals("gb", "birdwatching"))
-        run_project(cfg, cfg.projects[0], client=make_client(ROUTES)[0], store=st, day=NOW.date(), notify=False)
+        run_project(cfg, cfg.projects[0], client=make_client(routes)[0], store=st, day=NOW.date(), notify=False)
         assert len(st.recent_signals("gb", "birdwatching")) == n1
 
     out = tmp_path / "out" / "gb"
